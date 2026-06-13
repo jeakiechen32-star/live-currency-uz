@@ -5,11 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>📊 Analytics — Live Currency UZ</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -19,10 +15,7 @@
       min-height: 100vh;
     }
 
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1400px; margin: 0 auto; }
 
     h1 {
       font-size: 28px;
@@ -32,8 +25,8 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
       margin-bottom: 30px;
     }
 
@@ -44,17 +37,8 @@
       border: 1px solid #333;
     }
 
-    .stat-card .label {
-      font-size: 14px;
-      color: #888;
-      margin-bottom: 8px;
-    }
-
-    .stat-card .value {
-      font-size: 32px;
-      font-weight: bold;
-      color: #4fc3f7;
-    }
+    .stat-card .label { font-size: 13px; color: #888; margin-bottom: 8px; }
+    .stat-card .value { font-size: 28px; font-weight: bold; color: #4fc3f7; }
 
     .section {
       background: #1e1e1e;
@@ -62,50 +46,56 @@
       padding: 20px;
       margin-bottom: 20px;
       border: 1px solid #333;
+      overflow-x: auto;
     }
 
-    .section h2 {
-      font-size: 20px;
-      margin-bottom: 15px;
-      color: #81c784;
+    .section h2 { font-size: 18px; margin-bottom: 15px; color: #81c784; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
     }
 
-    th, td {
-      padding: 12px;
-      text-align: left;
-      border-bottom: 1px solid #333;
-    }
-
-    th {
-      color: #888;
-      font-weight: 500;
-    }
-
-    tr:hover {
-      background: #252525;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #2a2a2a; }
+    th { color: #888; font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    tr:hover { background: #252525; }
 
     .badge {
       display: inline-block;
-      padding: 4px 8px;
+      padding: 3px 8px;
       border-radius: 4px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 500;
     }
 
-    .badge-telegram {
-      background: #0088cc33;
-      color: #4fc3f7;
+    .badge-telegram { background: #0088cc33; color: #4fc3f7; }
+    .badge-browser { background: #4caf5033; color: #81c784; }
+
+    .ip-cell {
+      font-family: 'SF Mono', Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: #ffb74d;
     }
 
-    .badge-browser {
-      background: #4caf5033;
-      color: #81c784;
+    .location-cell {
+      font-size: 13px;
+      color: #ce93d8;
+    }
+
+    .isp-cell {
+      font-size: 12px;
+      color: #90a4ae;
+    }
+
+    .flag {
+      font-size: 18px;
+      margin-right: 6px;
     }
 
     .refresh-btn {
@@ -115,28 +105,25 @@
       padding: 10px 20px;
       border-radius: 8px;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
       margin-bottom: 20px;
     }
 
-    .refresh-btn:hover {
-      background: #81d4fa;
+    .refresh-btn:hover { background: #81d4fa; }
+
+    .loading { text-align: center; padding: 40px; color: #888; }
+    .error { background: #ef535033; color: #ef5350; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+
+    .top-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #2a2a2a;
     }
 
-    .loading {
-      text-align: center;
-      padding: 40px;
-      color: #888;
-    }
-
-    .error {
-      background: #ef535033;
-      color: #ef5350;
-      padding: 15px;
-      border-radius: 8px;
-      margin-bottom: 20px;
-    }
+    .top-item:last-child { border-bottom: none; }
+    .top-item .count { color: #4fc3f7; font-weight: bold; }
   </style>
 </head>
 <body>
@@ -148,6 +135,8 @@
     <div id="loading" class="loading">Yuklanmoqda...</div>
     <div id="error" class="error" style="display: none;"></div>
     <div id="content" style="display: none;">
+
+      <!-- Summary Cards -->
       <div class="stats-grid">
         <div class="stat-card">
           <div class="label">Jami tashriflar</div>
@@ -156,6 +145,10 @@
         <div class="stat-card">
           <div class="label">Noyob foydalanuvchilar</div>
           <div class="value" id="uniqueUsers">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Noyob IP lar</div>
+          <div class="value" id="uniqueIPs">0</div>
         </div>
         <div class="stat-card">
           <div class="label">Bugun</div>
@@ -167,39 +160,59 @@
         </div>
       </div>
 
+      <!-- Country & City Stats -->
+      <div class="grid-2">
+        <div class="section">
+          <h2>🌍 Mamlakatlar bo'yicha</h2>
+          <div id="byCountry"></div>
+        </div>
+        <div class="section">
+          <h2>🏙️ Shaharlar bo'yicha</h2>
+          <div id="byCity"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="section">
+          <h2>🌐 ISP/Provayderlar</h2>
+          <div id="byISP"></div>
+        </div>
+        <div class="section">
+          <h2>📄 Top sahifalar</h2>
+          <div id="topPaths"></div>
+        </div>
+      </div>
+
+      <!-- Recent Visits Table -->
       <div class="section">
-        <h2>👥 So'nggi tashriflar</h2>
+        <h2>👥 So'nggi tashriflar (IP manzil va joylashuv bilan)</h2>
         <table>
           <thead>
             <tr>
               <th>Vaqt</th>
               <th>Foydalanuvchi</th>
+              <th>IP Manzil</th>
+              <th>Joylashuv</th>
+              <th>ISP</th>
               <th>Sahifa</th>
               <th>Manba</th>
             </tr>
           </thead>
-          <tbody id="recentVisits">
-          </tbody>
+          <tbody id="recentVisits"></tbody>
         </table>
       </div>
 
-      <div class="section">
-        <h2>🌐 Top sahifalar</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Sahifa</th>
-              <th>Tashriflar</th>
-            </tr>
-          </thead>
-          <tbody id="topPaths">
-          </tbody>
-        </table>
-      </div>
     </div>
   </div>
 
   <script>
+    // Country code to flag emoji
+    function countryFlag(code) {
+      if (!code || code === 'XX') return '🌐';
+      const c = code.toUpperCase();
+      return String.fromCodePoint(...[...c].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65));
+    }
+
     async function loadAnalytics() {
       const loading = document.getElementById('loading');
       const error = document.getElementById('error');
@@ -212,34 +225,75 @@
       try {
         const response = await fetch('/api/analytics');
         if (!response.ok) throw new Error('API xatosi');
-
         const data = await response.json();
 
         // Update stats
         document.getElementById('totalVisits').textContent = data.summary.totalVisits;
         document.getElementById('uniqueUsers').textContent = data.summary.uniqueUsers;
+        document.getElementById('uniqueIPs').textContent = data.summary.uniqueIPs;
         document.getElementById('todayVisits').textContent = data.summary.todayVisits;
         document.getElementById('lastHourVisits').textContent = data.summary.lastHourVisits;
 
-        // Update recent visits
-        const recentVisits = document.getElementById('recentVisits');
-        recentVisits.innerHTML = data.recentVisits.map(v => `
-          <tr>
-            <td>${new Date(v.timestamp).toLocaleString('uz-UZ')}</td>
-            <td>${v.telegramUser ? v.telegramUser.first_name + ' (ID: ' + v.telegramUser.id + ')' : 'Anonim'}</td>
-            <td>${v.path}</td>
-            <td><span class="badge ${v.telegramUser ? 'badge-telegram' : 'badge-browser'}">${v.telegramUser ? 'Telegram' : 'Browser'}</span></td>
-          </tr>
-        `).join('');
+        // Country breakdown
+        document.getElementById('byCountry').innerHTML = Object.entries(data.byCountry || {})
+          .sort((a, b) => b[1] - a[1])
+          .map(([country, count]) => `
+            <div class="top-item">
+              <span>${country}</span>
+              <span class="count">${count}</span>
+            </div>
+          `).join('') || '<div style="color:#666">Ma\'lumot yo\'q</div>';
 
-        // Update top paths
-        const topPaths = document.getElementById('topPaths');
-        topPaths.innerHTML = data.topPaths.map(p => `
-          <tr>
-            <td>${p.path}</td>
-            <td>${p.count}</td>
-          </tr>
-        `).join('');
+        // City breakdown
+        document.getElementById('byCity').innerHTML = Object.entries(data.byCity || {})
+          .sort((a, b) => b[1] - a[1])
+          .map(([city, count]) => `
+            <div class="top-item">
+              <span>${city}</span>
+              <span class="count">${count}</span>
+            </div>
+          `).join('') || '<div style="color:#666">Ma\'lumot yo\'q</div>';
+
+        // ISP breakdown
+        document.getElementById('byISP').innerHTML = Object.entries(data.byISP || {})
+          .sort((a, b) => b[1] - a[1])
+          .map(([isp, count]) => `
+            <div class="top-item">
+              <span>${isp}</span>
+              <span class="count">${count}</span>
+            </div>
+          `).join('') || '<div style="color:#666">Ma\'lumot yo\'q</div>';
+
+        // Top paths
+        document.getElementById('topPaths').innerHTML = (data.topPaths || [])
+          .map(p => `
+            <div class="top-item">
+              <span>${p.path}</span>
+              <span class="count">${p.count}</span>
+            </div>
+          `).join('') || '<div style="color:#666">Ma\'lumot yo\'q</div>';
+
+        // Recent visits
+        document.getElementById('recentVisits').innerHTML = (data.recentVisits || []).map(v => {
+          const geo = v.geo || {};
+          const flag = countryFlag(geo.countryCode);
+          const location = [geo.city, geo.region, geo.country].filter(Boolean).join(', ') || 'Aniqlanmagan';
+          const user = v.telegramUser
+            ? `${v.telegramUser.first_name} <span style="color:#666">(ID: ${v.telegramUser.id})</span>`
+            : 'Anonim';
+
+          return `
+            <tr>
+              <td>${new Date(v.timestamp).toLocaleString('uz-UZ')}</td>
+              <td>${user}</td>
+              <td class="ip-cell">${v.ip}</td>
+              <td class="location-cell">${flag} ${location}</td>
+              <td class="isp-cell">${geo.isp || '...'}</td>
+              <td>${v.path}</td>
+              <td><span class="badge ${v.telegramUser ? 'badge-telegram' : 'badge-browser'}">${v.telegramUser ? 'Telegram' : 'Browser'}</span></td>
+            </tr>
+          `;
+        }).join('');
 
         loading.style.display = 'none';
         content.style.display = 'block';
@@ -250,11 +304,8 @@
       }
     }
 
-    // Load on page load
     loadAnalytics();
-
-    // Auto-refresh every 30 seconds
-    setInterval(loadAnalytics, 30000);
+    setInterval(loadAnalytics, 15000); // Auto-refresh every 15s
   </script>
 </body>
 </html>
