@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 import { getRates } from './cbu.js';
 import { validateInitData } from './telegram.js';
+import { recordVisit, getAnalytics, getUserDetails } from './analytics.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
@@ -22,6 +23,17 @@ const REQUIRE_AUTH = String(process.env.REQUIRE_TELEGRAM_AUTH).toLowerCase() ===
 
 const app = express();
 app.disable('x-powered-by');
+
+// ── Request logging middleware ────────────────────────────────────────────────
+app.use((req, res, next) => {
+  // Record every visit for analytics
+  const visit = recordVisit(req);
+  console.log(`[${visit.timestamp}] ${visit.method} ${visit.path} — ${visit.ip}`);
+  if (visit.telegramUser) {
+    console.log(`  → Telegram user: ${visit.telegramUser.first_name} (ID: ${visit.telegramUser.id})`);
+  }
+  next();
+});
 
 // ── Static frontend ─────────────────────────────────────────────────────────
 app.use(
@@ -38,6 +50,21 @@ app.use(
 // ── Health check ─────────────────────────────────────────────────────────────
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, botConfigured: Boolean(BOT_TOKEN), requireAuth: REQUIRE_AUTH });
+});
+
+// ── Analytics endpoints ──────────────────────────────────────────────────────
+app.get('/api/analytics', (_req, res) => {
+  const analytics = getAnalytics();
+  res.json(analytics);
+});
+
+app.get('/api/analytics/user/:userId', (req, res) => {
+  const userId = parseInt(req.params.userId);
+  if (isNaN(userId)) {
+    return res.status(400).json({ error: 'invalid_user_id' });
+  }
+  const details = getUserDetails(userId);
+  res.json({ userId, visits: details });
 });
 
 // ── Telegram auth middleware (optional) ──────────────────────────────────────
