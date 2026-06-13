@@ -11,9 +11,9 @@ const analytics = {
   ipCache: new Map() // Cache IP geolocation results
 };
 
-// Free IP geolocation API (no key needed, 45 requests/min)
-const GEO_API = 'http://ip-api.com/json/';
-const GEO_FIELDS = 'status,country,countryCode,regionName,city,isp,org,as,query';
+// Free IP geolocation APIs (HTTPS required for Vercel)
+const GEO_API_PRIMARY = 'https://ipapi.co';    // 1000 req/day free, HTTPS
+const GEO_API_FALLBACK = 'http://ip-api.com/json/'; // 45 req/min, HTTP only
 
 /**
  * Extract real client IP from request
@@ -40,18 +40,45 @@ async function lookupGeo(ip) {
 
   // Don't lookup local/private IPs
   if (ip === '::1' || ip === '127.0.0.1' || ip === 'unknown') {
-    const local = { country: 'Local', city: 'Localhost', isp: 'Local', ip };
+    const local = { country: 'Local', city: 'Localhost', isp: 'Local', ip, countryCode: 'XX' };
     analytics.ipCache.set(ip, local);
     return local;
   }
   if (ip.startsWith('192.168.') || ip.startsWith('10.') || ip.startsWith('172.')) {
-    const local = { country: 'Local Network', city: 'Private', isp: 'Local', ip };
+    const local = { country: 'Local Network', city: 'Private', isp: 'Local', ip, countryCode: 'XX' };
     analytics.ipCache.set(ip, local);
     return local;
   }
 
+  // Try primary API (ipapi.co - HTTPS, works on Vercel)
   try {
-    const res = await fetch(`${GEO_API}${ip}?fields=${GEO_FIELDS}`, {
+    const res = await fetch(`${GEO_API_PRIMARY}/${ip}/json/`, {
+      signal: AbortSignal.timeout(3000),
+      headers: { 'User-Agent': 'LiveCurrencyUZ/1.0' }
+    });
+    const data = await res.json();
+
+    if (data && !data.error && data.country_code) {
+      const geo = {
+        country: data.country_name || 'Unknown',
+        countryCode: data.country_code || 'XX',
+        region: data.region || '',
+        city: data.city || 'Unknown',
+        isp: data.org || data.asn || 'Unknown',
+        org: data.org || '',
+        as: data.asn || '',
+        ip: data.ip || ip
+      };
+      analytics.ipCache.set(ip, geo);
+      return geo;
+    }
+  } catch (err) {
+    console.error(`[geo] primary lookup failed for ${ip}:`, err.message);
+  }
+
+  // Fallback to ip-api.com (HTTP, might not work on Vercel)
+  try {
+    const res = await fetch(`${GEO_API_FALLBACK}${ip}?fields=status,country,countryCode,regionName,city,isp,org,as,query`, {
       signal: AbortSignal.timeout(3000)
     });
     const data = await res.json();
@@ -71,11 +98,11 @@ async function lookupGeo(ip) {
       return geo;
     }
   } catch (err) {
-    console.error(`[geo] lookup failed for ${ip}:`, err.message);
+    console.error(`[geo] fallback lookup failed for ${ip}:`, err.message);
   }
 
-  // Fallback
-  const fallback = { country: 'Unknown', city: 'Unknown', isp: 'Unknown', ip };
+  // Final fallback
+  const fallback = { country: 'Unknown', city: 'Unknown', isp: 'Unknown', ip, countryCode: 'XX' };
   analytics.ipCache.set(ip, fallback);
   return fallback;
 }
