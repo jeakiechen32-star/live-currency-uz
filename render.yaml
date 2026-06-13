@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: live-currency-uz
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/rates
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: REQUIRE_TELEGRAM_AUTH
+        value: "false"
