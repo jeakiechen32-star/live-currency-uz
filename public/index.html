@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0e0f13" />
+    <title>Live Currency Exchange · Uzbekistan</title>
+
+    <!-- Official Telegram Mini App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <!-- Header -->
+      <header class="header">
+        <div class="header__brand">
+          <div class="header__logo" aria-hidden="true">UZS</div>
+          <div class="header__titles">
+            <h1 class="header__title">Currency Exchange</h1>
+            <p class="header__subtitle">Central Bank of Uzbekistan</p>
+          </div>
+        </div>
+        <button
+          class="icon-btn"
+          id="refreshBtn"
+          type="button"
+          aria-label="Refresh rates"
+          title="Refresh rates"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Updated-at line -->
+      <p class="updated" id="updatedAt" aria-live="polite">Loading latest rates…</p>
+
+      <!-- Offline / stale banner -->
+      <div class="banner" id="staleBanner" hidden>
+        Showing last saved rates — couldn't reach the bank right now.
+      </div>
+
+      <!-- Tab navigation -->
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button class="tabs__btn is-active" id="tab-rates" role="tab" aria-selected="true" aria-controls="view-rates" type="button">
+          Rates
+        </button>
+        <button class="tabs__btn" id="tab-convert" role="tab" aria-selected="false" aria-controls="view-convert" type="button">
+          Converter
+        </button>
+        <span class="tabs__indicator" aria-hidden="true"></span>
+      </nav>
+
+      <main class="content">
+        <!-- ── RATES VIEW ──────────────────────────────────────────── -->
+        <section class="view is-active" id="view-rates" role="tabpanel" aria-labelledby="tab-rates">
+          <!-- Skeletons while loading -->
+          <div class="cards" id="ratesSkeleton">
+            <div class="card skeleton"></div>
+            <div class="card skeleton"></div>
+            <div class="card skeleton"></div>
+            <div class="card skeleton"></div>
+            <div class="card skeleton"></div>
+          </div>
+
+          <!-- Real cards injected here -->
+          <div class="cards" id="ratesList" hidden></div>
+
+          <!-- Error state -->
+          <div class="state state--error" id="ratesError" hidden>
+            <div class="state__icon" aria-hidden="true">⚠️</div>
+            <p class="state__title">Couldn't load rates</p>
+            <p class="state__text" id="ratesErrorText">Please check your connection and try again.</p>
+            <button class="btn" id="retryBtn" type="button">Try again</button>
+          </div>
+        </section>
+
+        <!-- ── CONVERTER VIEW ──────────────────────────────────────── -->
+        <section class="view" id="view-convert" role="tabpanel" aria-labelledby="tab-convert" hidden>
+          <div class="converter">
+            <!-- From -->
+            <div class="conv-row">
+              <label class="conv-row__label" for="fromAmount">From</label>
+              <div class="conv-row__field">
+                <input
+                  class="conv-row__input"
+                  id="fromAmount"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="0"
+                  aria-label="Amount to convert from"
+                />
+                <div class="select">
+                  <select id="fromCurrency" class="select__el" aria-label="Source currency"></select>
+                  <span class="select__chevron" aria-hidden="true">▾</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Swap -->
+            <div class="conv-swap">
+              <button class="swap-btn" id="swapBtn" type="button" aria-label="Swap currencies" title="Swap currencies">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="17 1 21 5 17 9" />
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                  <polyline points="7 23 3 19 7 15" />
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- To -->
+            <div class="conv-row">
+              <label class="conv-row__label" for="toAmount">To</label>
+              <div class="conv-row__field">
+                <input
+                  class="conv-row__input"
+                  id="toAmount"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="0"
+                  aria-label="Converted amount"
+                  readonly
+                />
+                <div class="select">
+                  <select id="toCurrency" class="select__el" aria-label="Target currency"></select>
+                  <span class="select__chevron" aria-hidden="true">▾</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="conv-rate" id="convRate" aria-live="polite"></p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p>Official rates · cbu.uz · For reference only</p>
+      </footer>
+    </div>
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

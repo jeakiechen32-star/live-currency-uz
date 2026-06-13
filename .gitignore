@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Environment / secrets — NEVER commit your bot token
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
